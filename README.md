@@ -45,3 +45,15 @@ All results use synthetic data. No production impact is claimed. Built for [Anal
 ## Execution evidence
 
 Databricks Free Edition returned 50,000 keys, 10,000 tombstones and 480,000 live units for scale.sql. The count reconciles to 40,000 active keys at 12 units each. This read-only run checks revision selection. The separate local DuckDB test checks merge idempotence.
+
+## Native SQL validation
+
+Databricks Free Edition executed the project MERGE on an empty managed Delta table in an isolated schema. Object names were scoped to the lab. The validation query returned zero violations before each run.
+
+| Batch | Inserted | Updated | Deleted | Live units |
+|---|---:|---:|---:|---:|
+| Five setup events | 3 | 0 | 0 | 18 after replay |
+| Identical replay | 0 | 0 | 0 | 18 |
+| Mixed revisions | 0 | 1 | 0 | 22 |
+
+To reproduce the third run, replace the temporary input with A (revision 3, quantity 12), B (3, 19) and C (1, 3), all marked active. Validate again before merging. A left join from inventory_state to live_inventory by SKU confirmed A stayed removed at revision 4 with no live match, B advanced from 15 to 19, and C stayed at 3. The deletion is a retained marker, so the physical delete count stays zero. This sequential test does not cover concurrent writers.
