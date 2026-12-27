@@ -41,3 +41,7 @@ Retain tombstones for at least the full replay horizon. Before cleanup, account 
 Designed a Delta SQL inventory change pipeline using guarded MERGE and tombstones. Tested stale updates, duplicate delivery, conflict detection and legitimate reactivation locally.
 
 All results use synthetic data. No production impact is claimed. Built for [Analyticliya](https://analyticliya.in/free-practice-tests).
+
+## Execution evidence
+
+Databricks Free Edition returned 50,000 keys, 10,000 tombstones and 480,000 live units for scale.sql. The count reconciles to 40,000 active keys at 12 units each. This read-only run checks revision selection. The separate local DuckDB test checks merge idempotence.
