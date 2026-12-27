@@ -5,3 +5,6 @@
 !/merge.sql
 !/validate.sql
 !/verify.py
+
+!/scale.sql
+!/scale.py

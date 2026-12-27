@@ -2,6 +2,20 @@
 
 A delete arrives at revision 4. A late revision 3 then reports 12 units. A naive upsert brings discontinued stock back into the store. Keep a tombstone to remember which revision won.
 
+## Scale lab
+
+Run `scale.sql` as one read-only Databricks SQL statement. It generates 135,000 changes across 50,000 keys with 25,000 replays and 10,000 deletions. Expect 480,000 units. Run `python scale.py` with DuckDB to independently check the snapshot against two applications of the guarded merge.
+
+```mermaid
+flowchart LR
+  N0["135k changes"]
+  N1["Conflict gate"]
+  N2["Revision ordering"]
+  N3["10k tombstones"]
+  N4["40k live keys"]
+  N0 --> N1 --> N2 --> N3 --> N4
+```
+
 ## Run the replay drill
 
 In an isolated Python environment install `duckdb==2.0.1` and run `python verify.py`. DuckDB executes the shared MERGE statement against an in-memory table. No credentials are required.
