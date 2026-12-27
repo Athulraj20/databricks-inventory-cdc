@@ -1,0 +1,29 @@
+# Databricks | Inventory CDC without resurrection
+
+A delete arrives at revision 4. A late revision 3 then reports 12 units. A naive upsert brings discontinued stock back into the store. Keep a tombstone to remember which revision won.
+
+## Run the replay drill
+
+In an isolated Python environment install `duckdb==2.0.1` and run `python verify.py`. DuckDB executes the shared MERGE statement against an in-memory table. No credentials are required.
+
+For Databricks SQL, select an empty training schema with permission to create Delta tables. Execute setup.sql once, then validate.sql before each run of merge.sql. Stop if validation returns rows. Run the validated merge twice. Query the live_inventory view. Do not run in a shared production schema. The local test covers the merge logic only. Delta concurrency and runtime permissions require separate platform tests.
+
+| SKU | Latest revision | Stored quantity | Visible |
+|---|---:|---:|---|
+| A | 4 | 0 | No |
+| B | 2 | 15 | Yes |
+| C | 1 | 3 | Yes |
+
+The dashboard must report **18 available units** after every replay. An older update cannot restore A. A legitimate revision 5 can.
+
+## Design review
+
+The source emits full snapshots with a strictly ordered revision per SKU. First collapse identical deliveries. Reject a batch if two rows disagree on a key and revision. The merge selects one winner per SKU and compares it with the stored revision. Restrict report readers to the filtered view.
+
+Retain tombstones for at least the full replay horizon. Before cleanup, account for historical backfills and source retention. Serialize writers for this teaching example. For production, add source quality gates, a separate reject table and monitored transaction retries.
+
+## Portfolio summary
+
+Designed a Delta SQL inventory change pipeline using guarded MERGE and tombstones. Tested stale updates, duplicate delivery, conflict detection and legitimate reactivation locally.
+
+All results use synthetic data. No production impact is claimed. Built for [Analyticliya](https://analyticliya.in/free-practice-tests).

@@ -1,0 +1,7 @@
+*
+!/.gitignore
+!/README.md
+!/setup.sql
+!/merge.sql
+!/validate.sql
+!/verify.py
