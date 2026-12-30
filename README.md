@@ -57,3 +57,5 @@ Databricks Free Edition executed the project MERGE on an empty managed Delta tab
 | Mixed revisions | 0 | 1 | 0 | 22 |
 
 To reproduce the third run, replace the temporary input with A (revision 3, quantity 12), B (3, 19) and C (1, 3), all marked active. Validate again before merging. A left join from inventory_state to live_inventory by SKU confirmed A stayed removed at revision 4 with no live match, B advanced from 15 to 19, and C stayed at 3. The deletion is a retained marker, so the physical delete count stays zero. This sequential test does not cover concurrent writers.
+
+[Hands-on tutorial — The missing row that brought inventory back](TUTORIAL.md)
