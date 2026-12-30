@@ -2,6 +2,8 @@
 
 A delete arrives at revision 4. A late revision 3 then reports 12 units. A naive upsert brings discontinued stock back into the store. Keep a tombstone to remember which revision won.
 
+**Try the edge case** — [A replay or a conflicting revision?](FIELD-NOTE.md) · Reproducible Python exercise
+
 ## Scale lab
 
 Run `scale.sql` as one read-only Databricks SQL statement. It generates 135,000 changes across 50,000 keys with 25,000 replays and 10,000 deletions. Expect 480,000 units. Run `python scale.py` with DuckDB to independently check the snapshot against two applications of the guarded merge.
